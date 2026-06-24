@@ -1,1 +1,1 @@
-# AQI-Predictor
+# AQI-Project
