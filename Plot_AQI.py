@@ -1,163 +1,48 @@
+"""Compatibility helpers for the legacy ordered hourly CSV files."""
 import pandas as pd
-import matplotlib.pyplot as plt
 
+
+def daily_means(values, min_hours=18):
+    if not 1 <= min_hours <= 24:
+        raise ValueError("min_hours must be 1 to 24")
+    x = pd.to_numeric(pd.Series(values).reset_index(drop=True), errors='coerce')
+    valid = x.where((x >= 0) & (x < float('inf')))
+    by_day = valid.groupby(valid.index // 24)
+    return by_day.mean().where(by_day.count() >= min_hours).tolist()
+
+
+def yearly(year):
+    return daily_means(pd.read_csv(f'Data/AQI/aqi{year}.csv')['PM2.5'])
 
 def avg_data_2013():
-    temp_i=0
-    average=[]
-    for rows in pd.read_csv('Data/AQI/aqi2013.csv',chunksize=24):
-        add_var=0
-        avg=0.0
-        data=[]
-        df=pd.DataFrame(data=rows)
-        for index,row in df.iterrows():
-            data.append(row['PM2.5'])
-        for i in data:
-            if type(i) is float or type(i) is int:
-                add_var=add_var+i
-            elif type(i) is str:
-                if i!='NoData' and i!='PwrFail' and i!='---' and i!='InVld':
-                    temp=float(i)
-                    add_var=add_var+temp
-        avg=add_var/24
-        temp_i=temp_i+1
-        
-        average.append(avg)
-    return average
-    
+    return yearly(2013)
+
+
 def avg_data_2014():
-    temp_i=0
-    average=[]
-    for rows in pd.read_csv('Data/AQI/aqi2014.csv',chunksize=24):
-        add_var=0
-        avg=0.0
-        data=[]
-        df=pd.DataFrame(data=rows)
-        for index,row in df.iterrows():
-            data.append(row['PM2.5'])
-        for i in data:
-            if type(i) is float or type(i) is int:
-                add_var=add_var+i
-            elif type(i) is str:
-                if i!='NoData' and i!='PwrFail' and i!='---' and i!='InVld':
-                    temp=float(i)
-                    add_var=add_var+temp
-        avg=add_var/24
-        temp_i=temp_i+1
-        
-        average.append(avg)
-    return average
-    
+    return yearly(2014)
+
+
 def avg_data_2015():
-    temp_i=0
-    average=[]
-    for rows in pd.read_csv('Data/AQI/aqi2015.csv',chunksize=24):
-        add_var=0
-        avg=0.0
-        data=[]
-        df=pd.DataFrame(data=rows)
-        for index,row in df.iterrows():
-            data.append(row['PM2.5'])
-        for i in data:
-            if type(i) is float or type(i) is int:
-                add_var=add_var+i
-            elif type(i) is str:
-                if i!='NoData' and i!='PwrFail' and i!='---' and i!='InVld':
-                    temp=float(i)
-                    add_var=add_var+temp
-        avg=add_var/24
-        temp_i=temp_i+1
-        
-        average.append(avg)
-    return average
+    return yearly(2015)
 
-    
+
 def avg_data_2016():
-    temp_i=0
-    average=[]
-    for rows in pd.read_csv('Data/AQI/aqi2016.csv',chunksize=24):
-        add_var=0
-        avg=0.0
-        data=[]
-        df=pd.DataFrame(data=rows)
-        for index,row in df.iterrows():
-            data.append(row['PM2.5'])
-        for i in data:
-            if type(i) is float or type(i) is int:
-                add_var=add_var+i
-            elif type(i) is str:
-                if i!='NoData' and i!='PwrFail' and i!='---' and i!='InVld':
-                    temp=float(i)
-                    add_var=add_var+temp
-        avg=add_var/24
-        temp_i=temp_i+1
-        
-        average.append(avg)
-    return average
-    
+    return yearly(2016)
+
+
 def avg_data_2017():
-    temp_i=0
-    average=[]
-    for rows in pd.read_csv('Data/AQI/aqi2017.csv',chunksize=24):
-        add_var=0
-        avg=0.0
-        data=[]
-        df=pd.DataFrame(data=rows)
-        for index,row in df.iterrows():
-            data.append(row['PM2.5'])
-        for i in data:
-            if type(i) is float or type(i) is int:
-                add_var=add_var+i
-            elif type(i) is str:
-                if i!='NoData' and i!='PwrFail' and i!='---' and i!='InVld':
-                    temp=float(i)
-                    add_var=add_var+temp
-        avg=add_var/24
-        temp_i=temp_i+1
-        
-        average.append(avg)
-    return average
-    
+    return yearly(2017)
+
+
 def avg_data_2018():
-    temp_i=0
-    average=[]
-    for rows in pd.read_csv('Data/AQI/aqi2018.csv',chunksize=24):
-        add_var=0
-        avg=0.0
-        data=[]
-        df=pd.DataFrame(data=rows)
-        for index,row in df.iterrows():
-            data.append(row['PM2.5'])
-        for i in data:
-            if type(i) is float or type(i) is int:
-                add_var=add_var+i
-            elif type(i) is str:
-                if i!='NoData' and i!='PwrFail' and i!='---' and i!='InVld':
-                    temp=float(i)
-                    add_var=add_var+temp
-        avg=add_var/24
-        temp_i=temp_i+1
-        
-        average.append(avg)
-    return average
-    
+    return yearly(2018)
 
-if __name__=="__main__":
-    lst2013=avg_data_2013()
-    lst2014=avg_data_2014()
-    lst2015=avg_data_2015()
-    lst2016=avg_data_2016()
-    lst2017=avg_data_2017()
-    lst2018=avg_data_2018()
-    plt.plot(range(0,365),lst2013,label="2013 data")
-    plt.plot(range(0,364),lst2014,label="2014 data")
-    plt.plot(range(0,365),lst2015,label="2015 data")
-    plt.plot(range(0,121),lst2016,label="2016 data")
-    plt.xlabel('Day')
-    plt.ylabel('PM 2.5')
-    plt.legend(loc='upper right')
+
+if __name__ == '__main__':
+    import matplotlib.pyplot as plt
+    for year in range(2013, 2017):
+        plt.plot(yearly(year), label=str(year))
+    plt.xlabel('Day index')
+    plt.ylabel('PM2.5')
+    plt.legend()
     plt.show()
-
-
-
-

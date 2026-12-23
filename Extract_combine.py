@@ -47,10 +47,8 @@ def met_data(month, year):
     return finalD
 
 def data_combine(year, cs):
-    for a in pd.read_csv('Data/Real-Data/real_' + str(year) + '.csv', chunksize=cs):
-        df = pd.DataFrame(data=a)
-        mylist = df.values.tolist()
-    return mylist
+    chunks = pd.read_csv(f'Data/Real-Data/real_{year}.csv', chunksize=cs)
+    return [row for chunk in chunks for row in chunk.values.tolist()]
 
 
 if __name__ == "__main__":
@@ -58,23 +56,20 @@ if __name__ == "__main__":
         os.makedirs("Data/Real-Data")
     for year in range(2013, 2017):
         final_data = []
-        with open('Data/Real-Data/real_' + str(year) + '.csv', 'w') as csvfile:
-            wr = csv.writer(csvfile, dialect='excel')
-            wr.writerow(
-                ['T', 'TM', 'Tm', 'SLP', 'H', 'VV', 'V', 'VM', 'PM 2.5'])
         for month in range(1, 13):
             temp = met_data(month, year)
             final_data = final_data + temp
             
         pm = getattr(sys.modules[__name__], 'avg_data_{}'.format(year))()
 
-        if len(pm) == 364:
-            pm.insert(364, '-')
+        if len(pm) != len(final_data):
+            raise ValueError(f"{year}: weather and pollution row counts differ. Align by date first.")
+        final_data = [row + [value] for row, value in zip(final_data, pm) if pd.notna(value)]
 
-        for i in range(len(final_data)-1):
-            # final[i].insert(0, i + 1)
-            final_data[i].insert(8, pm[i])
-
+        with open('Data/Real-Data/real_' + str(year) + '.csv', 'w', newline='') as csvfile:
+            wr = csv.writer(csvfile, dialect='excel')
+            wr.writerow(
+                ['T', 'TM', 'Tm', 'SLP', 'H', 'VV', 'V', 'VM', 'PM 2.5'])
         with open('Data/Real-Data/real_' + str(year) + '.csv', 'a') as csvfile:
             wr = csv.writer(csvfile, dialect='excel')
             for row in final_data:
@@ -97,6 +92,3 @@ if __name__ == "__main__":
         wr.writerow(
             ['T', 'TM', 'Tm', 'SLP', 'H', 'VV', 'V', 'VM', 'PM 2.5'])
         wr.writerows(total)
-        
-        
-df=pd.read_csv('Data/Real-Data/Real_Combine.csv')
